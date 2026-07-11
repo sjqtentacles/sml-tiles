@@ -73,6 +73,33 @@ make all-tests   # both
 make clean
 ```
 
+## Example
+
+`make example` builds and runs [`examples/demo.sml`](examples/demo.sml), which
+converts a fixed lon/lat to slippy-map tile coordinates, inspects its
+bounds/center/quadkey, and walks parent/children/neighbors (output is
+byte-identical under MLton and Poly/ML):
+
+```
+=== sml-tiles demo ===
+
+-- lon/lat to tile coordinates (San Francisco, zoom 10) --
+  lon=~122.4194 lat=37.7749 z=10  -> tile (163,395)
+
+-- tile bounds and center --
+  bounds N=37.9962 S=37.7186 E=~122.3438 W=~122.6953
+  center lat=37.8574 lon=~122.5195
+
+-- quadkey encode/decode round-trip --
+  quadkey = 0230102033
+  decoded = (z=10,x=163,y=395)
+
+-- parent / children / neighbors --
+  parent   = (z=9,x=81,y=197)
+  children = [(326,790),(327,790),(326,791),(327,791)]
+  neighbors = [(162,394),(163,394),(164,394),(162,395),(164,395),(162,396),(163,396),(164,396)]
+```
+
 ## Project layout
 
 ```
