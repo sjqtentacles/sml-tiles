@@ -17,9 +17,13 @@ Tiles.tileToLon z x y       (* (westLon, eastLon) edges of a tile *)
 Tiles.tileToLat z x y       (* (southLat, northLat) edges of a tile *)
 Tiles.tileCenter z x y      (* { lat, lon } center, as a Proj.point *)
 
+exception Tile of string    (* NaN coordinate, or zoom/column/row out of range *)
+Tiles.maxZoom               (* 30, the deepest supported zoom *)
+
 type tile   = { z : int, x : int, y : int }
 type bounds = { north : real, south : real, east : real, west : real }
 
+Tiles.isValid t             (* 0 <= z <= maxZoom and 0 <= x, y < 2^z *)
 Tiles.tileBounds z x y      (* geographic bounding box of a tile *)
 
 (* Bing Maps quadkeys *)
@@ -45,7 +49,10 @@ Tiles.neighbors { z=1, x=0, y=0 }    (* 3 tiles (corner, no wrap) *)
 ## Scope and limitations
 
 - Implements the **Web Mercator / EPSG:3857** projection used by XYZ tiles;
-  latitudes are valid within the Mercator limit (≈ ±85.05°).
+  latitudes are valid within the Mercator limit (≈ ±85.05°). `lonToTileX` and
+  `latToTileY` clamp out-of-range coordinates to the nearest valid tile.
+- Zoom levels run from 0 to `maxZoom` (30). Functions given a tile that does
+  not exist raise `Tile`; quadkeys longer than 30 digits raise `Quadkey`.
 - Pure coordinate math — no tile fetching, caching, or image handling.
 - `neighbors` does not wrap around the antimeridian or poles; out-of-range
   candidates are dropped.
