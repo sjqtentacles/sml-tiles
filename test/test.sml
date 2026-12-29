@@ -111,8 +111,16 @@ structure Tests = struct
     val () = raisesTile "neighbors negative zoom" (fn () => T.neighbors {z = ~1, x = 0, y = 0})
     val () = raisesTile "neighbors zoom 31" (fn () => T.neighbors {z = 31, x = 0, y = 0})
     val () = checkInt "neighbors zoom 30" (3, List.length (T.neighbors {z = 30, x = 0, y = 0}))
-    val () = raisesTile "tileToLon" (fn () => T.tileToLon 2 4 0)
-    val () = raisesTile "tileToLat" (fn () => T.tileToLat 2 0 4)
+    val () = raisesTile "tileToLon" (fn () => T.tileToLon 2 5 0)
+    val () = raisesTile "tileToLat" (fn () => T.tileToLat 2 0 5)
+    val () = raisesTile "tileToLon negative" (fn () => T.tileToLon 2 ~1 0)
+    val () = raisesTile "tileToLat negative" (fn () => T.tileToLat 2 0 ~1)
+    val () = check "column 2^z starts at the east edge of the map"
+      (Real.abs (#1 (T.tileToLon 2 4 0) - 180.0) <= 1e~9)
+    val () = check "row 2^z starts at the south edge of the map"
+      (Real.abs (#2 (T.tileToLat 2 0 4) + 85.0511287798066) <= 1e~9)
+    val () = raisesTile "tileBounds column 2^z" (fn () => T.tileBounds 2 4 0)
+    val () = raisesTile "tileCenter row 2^z" (fn () => T.tileCenter 2 0 4)
     val () = raisesTile "tileBounds" (fn () => T.tileBounds 2 0 ~1)
     val () = raisesTile "tileCenter" (fn () => T.tileCenter 2 4 0)
     val () = raisesTile "lonToTileX zoom 31" (fn () => T.lonToTileX 0.0 31)

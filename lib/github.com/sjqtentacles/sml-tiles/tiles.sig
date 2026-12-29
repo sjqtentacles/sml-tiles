@@ -13,6 +13,11 @@ sig
      limit of about +/-85.0511 are in the first or last row). *)
   val lonToTileX : real -> int -> int
   val latToTileY : real -> int -> int
+
+  (* `tileToLon z x y` is (west, east) and `tileToLat z x y` is (south, north),
+     in degrees. The index 2^z, one past the last tile, is allowed too, so that
+     `#1 (tileToLon z (x + 1) y)` and `#2 (tileToLat z x (y + 1))` give the far
+     edges of every tile. *)
   val tileToLon : int -> int -> int -> real * real
   val tileToLat : int -> int -> int -> real * real
   val tileCenter : int -> int -> int -> Proj.point

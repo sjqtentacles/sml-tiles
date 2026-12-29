@@ -20,6 +20,12 @@ struct
      else raise Tile (what ^ " out of range at zoom " ^ Int.toString z ^ ": "
                       ^ Int.toString i))
 
+  (* For the edge functions one past the last index is also meaningful: its
+     first edge is the far edge of the map, as in `tileToLon z (x + 1) y`. *)
+  fun checkEdge what z i =
+    if z >= 0 andalso z <= maxZoom andalso i = pow2int z then ()
+    else checkIndex what z i
+
   (* The index, clamped to [0, 2^z), of the tile holding `frac`, a position
      across the whole map with 0.0 at the first tile's outer edge and 1.0 at
      the last's. *)
@@ -46,19 +52,20 @@ struct
            from rounding into the row above. *)
     in fracToIndex ((1.0 - n) / 2.0 + 1E~14) z end
   fun tileToLon z x _ =
-    let val () = checkIndex "column" z x
+    let val () = checkEdge "column" z x
         val n = pow2 z
         val lon0 = Real.fromInt x / n * 360.0 - 180.0
         val lon1 = Real.fromInt (x + 1) / n * 360.0 - 180.0
     in (lon0, lon1) end
   fun tileToLat z _ y =
-    let val () = checkIndex "row" z y
+    let val () = checkEdge "row" z y
         fun latOf ny =
           let val n = pi - 2.0 * pi * ny / pow2 z
           in 180.0 / pi * Math.atan (Math.sinh n) end
     in (latOf (Real.fromInt (y + 1)), latOf (Real.fromInt y)) end
   fun tileCenter z x y =
-    let val (lon0, lon1) = tileToLon z x y
+    let val () = (checkIndex "column" z x; checkIndex "row" z y)
+        val (lon0, lon1) = tileToLon z x y
         val (lat0, lat1) = tileToLat z x y
     in { lat = (lat0 + lat1) / 2.0, lon = (lon0 + lon1) / 2.0 } end
 
@@ -72,7 +79,8 @@ struct
   exception Quadkey of string
 
   fun tileBounds z x y =
-    let val (lon0, lon1) = tileToLon z x y
+    let val () = checkTile { z = z, x = x, y = y }
+        val (lon0, lon1) = tileToLon z x y
         val (lat0, lat1) = tileToLat z x y
     in { west = lon0, east = lon1,
          south = Real.min (lat0, lat1), north = Real.max (lat0, lat1) } end

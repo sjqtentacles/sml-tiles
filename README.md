@@ -52,7 +52,8 @@ Tiles.neighbors { z=1, x=0, y=0 }    (* 3 tiles (corner, no wrap) *)
   latitudes are valid within the Mercator limit (≈ ±85.05°). `lonToTileX` and
   `latToTileY` clamp out-of-range coordinates to the nearest valid tile.
 - Zoom levels run from 0 to `maxZoom` (30). Functions given a tile that does
-  not exist raise `Tile`; quadkeys longer than 30 digits raise `Quadkey`.
+  not exist raise `Tile` (`tileToLon` and `tileToLat` also take the index `2^z`,
+  whose first edge is the far edge of the map); quadkeys longer than 30 digits raise `Quadkey`.
 - Pure coordinate math — no tile fetching, caching, or image handling.
 - `neighbors` does not wrap around the antimeridian or poles; out-of-range
   candidates are dropped.
